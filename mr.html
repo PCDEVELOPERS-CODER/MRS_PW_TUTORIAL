@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MRS PW App — Mobile Tutorial (EN / TA)</title>
+  <style>
+    :root{
+      --primary: #0078d7;
+      --accent: #00b294;
+      --card-bg: #ffffff;
+      --muted: #6b7280;
+      --accent-2: #ff9800;
+      --radius: 14px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: linear-gradient(180deg, #e6f2ff 0%, #f0f9f4 100%);
+      color:#0f172a;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:12px;
+    }
+
+    /* wrapper */
+    .shell{
+      max-width:780px;
+      margin:0 auto;
+    }
+
+    header.tbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:12px;
+    }
+    .brand{
+      display:flex;align-items:center;gap:10px;
+    }
+    .brand h1{
+      font-size:18px;margin:0;color:var(--primary);
+    }
+    .lang-toggle{
+      display:flex;gap:8px;
+    }
+    .lang-toggle button{
+      border:0;padding:8px 10px;border-radius:9px;font-weight:600;
+      background:var(--primary); color:#fff; cursor:pointer;
+    }
+    .lang-toggle button.alt{ background: #444; }
+
+    /* main card */
+    .card{
+      background:var(--card-bg);
+      border-radius:var(--radius);
+      padding:14px;
+      box-shadow: 0 8px 20px rgba(12,20,40,0.08);
+      margin-bottom:14px;
+      overflow:hidden;
+    }
+
+    /* video */
+    .video-wrap{
+      display:block;
+      width:100%;
+      border-radius:10px;
+      overflow:hidden;
+      background:#000;
+    }
+    .video-wrap video{
+      width:100%; height:auto; display:block;
+    }
+    .video-caption{ font-size:13px;color:var(--muted); margin-top:8px; }
+
+    /* progress */
+    .progress{
+      height:8px;
+      background: rgba(15,23,42,0.06);
+      border-radius:999px;
+      overflow:hidden;
+      margin:12px 0 18px;
+    }
+    .progress > i{
+      display:block;
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg,var(--accent),var(--primary));
+      transition: width .28s ease;
+    }
+
+    /* step card */
+    .step-title{ font-size:16px; color:var(--primary); margin:0 0 8px; font-weight:700; }
+    .step-desc{
+      font-size:15px; line-height:1.5; color:#0b1320;
+      max-height:220px; overflow:auto; padding-right:6px;
+    }
+    .step-meta{ font-size:13px;color:var(--muted); margin-top:8px; }
+
+    /* navigation */
+    .nav-row{
+      display:flex; gap:8px; margin-top:14px;
+    }
+    .btn{
+      flex:1; padding:12px 10px; border-radius:10px;
+      border:0; font-weight:700; cursor:pointer;
+    }
+    .btn.secondary{ background:#eef2ff; color:var(--primary); }
+    .btn.primary{ background:var(--primary); color:#fff; }
+    .btn.ghost{ background:transparent; color:var(--muted); border:1px solid rgba(15,23,42,0.06); }
+
+    /* page indicator */
+    .page-ind{ font-size:13px; color:var(--muted); text-align:center; margin-top:8px; }
+
+    /* small device adjustments */
+    @media (max-width:480px){
+      .brand h1{ font-size:16px; }
+      .step-title{ font-size:15px; }
+      .step-desc{ font-size:14px; max-height:180px; }
+      .lang-toggle button{ padding:7px 10px; font-size:13px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="tbar">
+      <div class="brand">
+        <svg width="36" height="36" viewBox="0 0 24 24" style="border-radius:8px;background:linear-gradient(135deg,var(--primary),var(--accent));padding:6px;color:#fff">
+          <text x="50%" y="52%" text-anchor="middle" font-size="12" font-family="Segoe UI" fill="#fff" dy=".3em">MRS</text>
+        </svg>
+        <h1>MRS PW App — Tutorial</h1>
+      </div>
+
+      <div class="lang-toggle" aria-hidden="false">
+        <button id="btnEn" onclick="setLang('en')">English</button>
+        <button id="btnTa" class="alt" onclick="setLang('ta')">தமிழ்</button>
+      </div>
+    </header>
+
+    <!-- video card -->
+    <section class="card">
+      <div style="display:flex;gap:12px;flex-direction:column;">
+        <div class="video-wrap">
+          <!-- put your file mrs-pw-video (1).mp4 alongside this html file -->
+          <video id="mainVideo" controls playsinline preload="metadata">
+            <source src="mrs-pw-video (1).mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+        </div>
+        <div class="video-caption" data-en="Watch the demo video — it shows the full flow (Login → Add Details → Resources → Preview & Submit)."
+             data-ta="வீடியோவை பாருங்கள் — இதில் முழு flow (Login → Add Details → Resources → Preview & Submit) காணலாம்.">
+          <!-- text replaced by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- tutorial step area -->
+    <section class="card" id="tutorialCard">
+      <div class="progress" aria-hidden="true"><i id="progBar"></i></div>
+
+      <!-- Step containers (we'll show/hide) -->
+      <div id="step1" class="step">
+        <h3 class="step-title" data-en="Step 1 — Login Page" data-ta="படி 1 — லாகின் பக்கம்"></h3>
+        <div class="step-desc" data-en="Open the app. You will first see the Login page. Carefully type the Username and Password provided to you. Make sure there are no spelling mistakes and caps-lock is correct. After entering both fields correctly, press the 'Enter' or 'Login' button to proceed. When login is successful, you will see the main screen with the 'Add' button." 
+             data-ta="ஆப் திறந்தவுடன் முதலில் லாகின் பக்கம் காட்சியளிக்கும். உங்களுக்கு கொடுக்கப்பட்ட Username மற்றும் Password-ஐ கவனமாக உள்ளிடவும். எழுத்துப் பிழைகள் இல்லாமல், caps-lock சரி என்று பார்த்துக்கொள்ளவும். இரு fields-யும் சரியாக உள்ளீட்டால் 'Enter' அல்லது 'Login' பொத்தானை அழுத்தி முன்னேறுங்கள். வெற்றியாக உள்நுழைந்தால் 'Add' பட்டன் கொண்டு галоў பக்கம் தோன்றும்.">
+        </div>
+        <div class="step-meta" data-en="Tip: If login fails, re-check username/password or contact support." data-ta="குறிப்பு: லாகின் தோல்வி என்றால் username/password சரிபார்க்கவும் அல்லது support-இனை தொடர்பு கொள்ளவும்."></div>
+
+        <div class="nav-row">
+          <button class="btn ghost" onclick="prevStep()">Back</button>
+          <button class="btn primary" onclick="gotoStep(2)">Next</button>
+        </div>
+      </div>
+
+      <div id="step2" class="step" style="display:none">
+        <h3 class="step-title" data-en="Step 2 — Outer Details (Add)" data-ta="படி 2 — வெளிப்புற விவரங்கள் (Add)"></h3>
+        <div class="step-desc" data-en="After login, tap the 'Add' button to begin adding outer details. Fill all required fields: site name, project code, date, location (ensure GPS is enabled if required), contact number, and any other requested information. Mandatory fields must not be left empty. After filling the details, press the 'Add' button at the bottom to save the entry; the entry will appear in the list below." 
+             data-ta="லாகின் முடிந்து பின்னர் 'Add' பொத்தானை தட்டவும், வெளிப்புற விவரங்கள் சேர்க்க தொடங்கவும். தேவையான புலங்கள்: site name, project code, தேதி, இடம் (தேவையானால் GPS இயக்கப்பட்டுள்ளதாக உறுதி செய்யவும்), தொடர்பு நம்பர் மற்றும் மற்ற கேட்கப்பட்ட தகவல்கள். கட்டாய புலங்களை காலியாக வைப்பதை தவிர்க்கவும். விவரங்களை உள்ளிட்டு 'Add' அழுத்தினால் அந்த பதிவுகள் கீழேயாக கிடைக்கும்.">
+        </div>
+        <div class="step-meta" data-en="Tip: Fill carefully — saved items show in the gallery/list for later editing." data-ta="குறிப்பு: கவனமாக மடக்கவும் — சேமிக்கப்பட்ட பதிவுகள் gallery/list-ல் தோன்றி பிறகு மாற்றமுடியும்."></div>
+
+        <div class="nav-row">
+          <button class="btn secondary" onclick="gotoStep(1)">Back</button>
+          <button class="btn primary" onclick="gotoStep(3)">Next</button>
+        </div>
+      </div>
+
+      <div id="step3" class="step" style="display:none">
+        <h3 class="step-title" data-en="Step 3 — Resource Page (Labour / Doctor)" data-ta="படி 3 — வளங்கள் (Labour / Doctor)"></h3>
+        <div class="step-desc" data-en="Open the Resource page to add labour and doctor usage information. For each resource type, enter the number or relevant detail. Important: Do not add more than two entries per resource type (max 2). If you attempt to exceed the limit, the app will prevent you from continuing — remove or edit previous entries to proceed. After filling resource details, press 'Add' to attach them to the current record." 
+             data-ta="Labour மற்றும் Doctor பயன்பாட்டைச் சேர்க்க Resource பக்கத்தைத் திறக்கவும். ஒவ்வொரு resource வகைக்கும் தேவைப்பட்ட எண்ணிக்கையோ அல்லது விவரத்தையோ உள்ளிடவும். முக்கியம்: ஒவ்வொரு resource-க்கும் 2 entries-க்கு மேலாக சேர்க்கக் கூடாது (அதிகபட்சம் 2). அதற்கு மேலாகச் சேர்க்க முயற்சித்தால், ஆப் தொடர அனுமதிக்காது — முந்தைய ஒன்றை நீக்க அல்லது திருத்தி தொடரவும். resource விவரங்களை சேர்த்த பிறகு 'Add' அழுத்தி தற்போதைய பதிவுடன் இணைக்கவும்.">
+        </div>
+        <div class="step-meta" data-en="Tip: Keep records accurate — resource counts are used for reports." data-ta="குறிப்பு: resource எண்ணிக்கை சரியாகவே வைத்திருங்கள் — இவை reports-னு பயன்படும்."></div>
+
+        <div class="nav-row">
+          <button class="btn secondary" onclick="gotoStep(2)">Back</button>
+          <button class="btn primary" onclick="gotoStep(4)">Next</button>
+        </div>
+      </div>
+
+      <div id="step4" class="step" style="display:none">
+        <h3 class="step-title" data-en="Step 4 — Preview & Submit" data-ta="படி 4 — முன் காட்சி & சமர்ப்பி"></h3>
+        <div class="step-desc" data-en="Now open the Final Preview page. You will see all data you have entered: outer details, resource entries and any attachments. Carefully review each field. If you find any mistake, use the 'Back' or 'Edit' options to correct it. Enter the Work Supervisor name in the designated field — only after this the Submit button will appear. Once everything is verified and accurate, press 'Submit' to complete the process. You will receive confirmation on successful submission." 
+             data-ta="இப்போது Final Preview பக்கத்தைத் திறக்கவும். நீங்கள் உள்ளிட்ட எல்லா விவரங்களும்: outer details, resource entries மற்றும் இணைப்புகள் ஆகியவையும் காணப்படும். ஒவ்வொரு புலத்தையும் கவனமுடன் சரிபார்க்கவும். தவறு இருந்தால் 'Back' அல்லது 'Edit' மூலம் திருத்தவும். Work Supervisor பெயரை தொடர்புடைய புலத்தில் உள்ளிடவும் — இதைச் செய்தவுடன் மட்டுமே Submit பொத்தான் தோன்றும். அனைத்தும் சரியாக சரிபார்க்கப்பட்ட பிறகு 'Submit' அழுத்தி செயல்முறையை முடிக்கவும். வெற்றிகரமாக சமர்ப்பிக்கப்பட்டது என்ற உறுதிப் செய்தி கிடைக்கும்.">
+        </div>
+        <div class="step-meta" data-en="Note: After Submit you may view the saved entry in Gallery/History." data-ta="குறிப்பு: Submit செய்த பிறகு gallery/history-ல் பதிவைப் பார்க்கலாம்."></div>
+
+        <div class="nav-row">
+          <button class="btn secondary" onclick="gotoStep(3)">Back</button>
+          <button class="btn primary" onclick="finish()">Submit (tutorial)</button>
+        </div>
+      </div>
+
+      <div class="page-ind" id="pageInfo">Page 1 of 4</div>
+    </section>
+
+    <!-- footer card -->
+    <section class="card" style="text-align:center;font-size:13px;color:var(--muted)">
+      <div data-en="This tutorial is for training. Use the app credentials assigned to you. If you need more help, contact HR/support." 
+           data-ta="இந்த tutorial பயிற்சிக்காகும். உங்களுக்கு வழங்கப்பட்ட app வகை credential-ஐ பயன்படுத்துங்கள். மேலும் உதவித் தேவைப்பட்டால் HR/support-ஐ அணுகவும்.">
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // state
+    let lang = "en";
+    let step = 1;
+    const totalSteps = 4;
+
+    // helper: set language text from data-en/data-ta attributes
+    function setLang(target){
+      lang = target;
+      // all elements that have data-en attribute
+      document.querySelectorAll("[data-en]").forEach(el=>{
+        const key = "data-" + target;
+        if(el.hasAttribute(key)){
+          el.innerText = el.getAttribute(key);
+        }
+      });
+      // toggle active styles on language buttons
+      document.getElementById("btnEn").classList.toggle("alt", target !== "en");
+      document.getElementById("btnTa").classList.toggle("alt", target !== "ta");
+    }
+
+    function updateProgress(){
+      const pct = Math.round(((step - 1) / (totalSteps - 1)) * 100);
+      document.getElementById("progBar").style.width = pct + "%";
+      document.getElementById("pageInfo").innerText = `Page ${step} of ${totalSteps}`;
+    }
+
+    function showStep(n){
+      if(n < 1) n = 1;
+      if(n > totalSteps) n = totalSteps;
+      step = n;
+      // hide all steps
+      for(let i=1;i<=totalSteps;i++){
+        const el = document.getElementById("step"+i);
+        if(el) el.style.display = (i === step ? "block" : "none");
+      }
+      updateProgress();
+      // scroll card into view on mobile
+      document.getElementById("tutorialCard").scrollIntoView({behavior:"smooth"});
+    }
+
+    function gotoStep(n){ showStep(n); }
+    function prevStep(){ showStep(Math.max(1, step-1)); }
+    function finish(){
+      // tutorial submit simulation
+      alert(lang === "ta" ? "Tutorial Submit — வெற்றிகரம்!" : "Tutorial Submit — Completed!");
+      // optionally restart
+      showStep(1);
+    }
+
+    // initialize language and step
+    setLang("en");
+    showStep(1);
+
+    // allow keyboard left/right navigation (optional)
+    window.addEventListener("keydown", (e)=>{
+      if(e.key === "ArrowRight") gotoStep(Math.min(totalSteps, step+1));
+      if(e.key === "ArrowLeft") gotoStep(Math.max(1, step-1));
+    });
+  </script>
+</body>
+</html>
